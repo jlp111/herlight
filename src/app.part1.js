@@ -540,7 +540,7 @@ function pregWeightRange(bmi){
 const THEMES = [
   {id:'blush', name:'初樱', sw1:'#d9839b', sw2:'#fbe0e6'},
   {id:'cream', name:'杏桃', sw1:'#d39566', sw2:'#f9e6d5'},
-  {id:'lavender', name:'雾紫', sw1:'#a08ac9', sw2:'#ece5f7'},
+  {id:'lavender', name:'雾紫', sw1:'#9f92bb', sw2:'#eae4f5'},
   {id:'dusk', name:'夜莓', sw1:'#e69bb2', sw2:'#452c39'}
 ];
 

@@ -99,7 +99,7 @@ function dietPlanTab(plan){
   </section>`;
 
   const mealCards = built.map(m => `<div class="meal-card">
-    <div class="meal-head"><h4>${esc(m.name)} <span class="muted" style="font-family:var(--font-body);font-weight:600;font-size:11px">${m.pct}%</span></h4><span class="kc">${r0(m.k)} kcal</span></div>
+    <div class="meal-head"><h4>${esc(m.name)} <span class="muted" style="font-family:var(--font-body);font-weight:500;font-size:12px">${m.pct}%</span></h4><span class="kc">${r0(m.k)} kcal</span></div>
     <ul class="food-lines">
       ${m.items.map(it => `<li><span>${esc(it.f.name)}</span><span class="g">${it.g} g</span></li>`).join('')}
     </ul>
@@ -406,7 +406,7 @@ function renderFoodList(){
   }
   box.innerHTML = res.map(({f, idx}) => `<button class="food-row" data-act="open-food" data-index="${idx}">
     <span class="grow">
-      <span class="name">${esc(f.n)}${f.tags.length ? ' ' + f.tags.slice(0,3).map(t => `<span class="badge ${t==='补铁'?'rose':t==='补钙'?'gold':t==='温热'?'gold':t==='低GI'?'sage':t==='自建'?'accent':''}" style="font-size:9.5px;padding:1px 6px">${esc(t)}</span>`).join('') : ''}</span>
+      <span class="name">${esc(f.n)}${f.tags.length ? ' ' + f.tags.slice(0,3).map(t => `<span class="badge ${t==='补铁'?'rose':t==='补钙'?'gold':t==='温热'?'gold':t==='低GI'?'sage':t==='自建'?'accent':''}" style="font-size:10px;padding:1px 6px">${esc(t)}</span>`).join('') : ''}</span>
       <span class="meta">${f.custom ? `自建 · 每份约 ${f.k} kcal · 蛋白 ${f.p}g` : `每100g：${f.k} kcal · 蛋白 ${f.p}g · 脂肪 ${f.f}g · 碳水 ${f.c}g · 参考份量 ${f.serv}g`}</span>
     </span>
     <span class="kcal">${f.k}<span class="tiny faint"> ${f.custom ? 'kcal/份' : 'kcal'}</span></span>
@@ -623,7 +623,7 @@ function openFoodSheet(opts){
             </div>
             <div class="list mt8">
               ${list.length ? list.map(({f, i}) => `<button type="button" class="food-row" data-pick="${i}">
-                <span class="grow"><span class="name">${esc(f.n)}${f.custom ? ' <span class="badge accent" style="font-size:9.5px;padding:1px 6px">自建</span>' : ''}</span><span class="meta">${f.custom ? `每份约 ${f.k} kcal · 蛋白 ${f.p}g · 1 份` : `每100g · 蛋白 ${f.p}g · 份量 ${f.serv}g`}</span></span>
+                <span class="grow"><span class="name">${esc(f.n)}${f.custom ? ' <span class="badge accent" style="font-size:10px;padding:1px 6px">自建</span>' : ''}</span><span class="meta">${f.custom ? `每份约 ${f.k} kcal · 蛋白 ${f.p}g · 1 份` : `每100g · 蛋白 ${f.p}g · 份量 ${f.serv}g`}</span></span>
                 <span class="kcal">${f.k} ${f.custom ? 'kcal/份' : 'kcal'}</span><span class="add">+</span>
               </button>`).join('') : `<div class="empty"><b>没找到</b>换关键词，或点「自定义食物」。</div>`}
             </div>

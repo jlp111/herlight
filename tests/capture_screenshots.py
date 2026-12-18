@@ -11,7 +11,7 @@ OUT = ROOT / 'docs' / 'screenshots'
 OUT.mkdir(parents=True, exist_ok=True)
 
 def page_for(browser, w, h, dpr):
-    ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dpr)
+    ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dpr, reduced_motion='reduce')
     pg = ctx.new_page()
     pg.goto(URL); pg.wait_for_timeout(500)
     return ctx, pg

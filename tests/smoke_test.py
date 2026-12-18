@@ -893,7 +893,7 @@ def main():
         ok('确认导入旧版后恢复数据并补齐新字段', state(p9)['profile']['weight'] == 51 and state(p9)['settings'].get('cycleStage') == 'regular' and isinstance(state(p9)['customFoods'], list) and '导入成功' in p9.locator('#toast').inner_text(), str(state(p9)['settings'])[:120])
 
         # 超过 14 天的备份提醒
-        st_old = state(p9); st_old['lastBackupAt'] = (date.today() - timedelta(days=20)).isoformat() + 'T08:00:00.000Z'
+        st_old = state(p9); st_old['lastBackupAt'] = (date.today() - timedelta(days=20)).isoformat() + 'T00:00:00'
         p9.evaluate("(s) => localStorage.setItem('taqing.plan.v1', JSON.stringify(s))", st_old)
         p9.reload(); p9.wait_for_timeout(440)
         bs = p9.locator('#backupStatus')
