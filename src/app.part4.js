@@ -420,7 +420,7 @@ function openDiscardTimerSheet(type){
   });
 }
 function timerSheetHTML(resumed){
-  return `<div class="sheet-body">
+  return `<div class="sheet-body timer-sheet-body">
     <div class="timer-box">
       ${resumed ? `<div class="resume-hint">${ic('refresh', 'sm')} 已接着上次进度继续</div>` : ''}
       <div class="timer-ring" id="timerRing"><div class="t-inner">
@@ -437,8 +437,8 @@ function timerSheetHTML(resumed){
     <div class="step-panel">
       <div class="step-panel-head"><span>动作安排</span><span class="step-count" id="timerStepMeta"></span></div>
       <ul class="step-list" id="timerStepList"></ul>
+      <p class="source timer-source">动作宁慢勿快，保持呼吸；头晕、胸痛、关节刺痛等不适立即停止。孕期/产后请先经医生评估。</p>
     </div>
-    <p class="source">动作宁慢勿快，保持呼吸；头晕、胸痛、关节刺痛等不适立即停止。孕期/产后请先经医生评估。</p>
   </div>`;
 }
 function timerRemainingAll(){

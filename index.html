@@ -515,7 +515,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:460px}
 :root[data-theme="dusk"] .timer-action.primary{color:#2b1620}
 .timer-action.primary:hover{background:linear-gradient(135deg,var(--accent),var(--accent-strong));color:#fff}
 .timer-next{font-size:13px;color:var(--muted);line-height:1.5;min-height:1.5em;max-width:100%}
+.timer-sheet-body{padding-bottom:22px}
 .step-panel{margin-top:14px;padding:10px 8px 8px;border-radius:18px;border:1px solid var(--line);background:var(--surface-2)}
+.timer-source{margin:8px 6px 2px;padding:9px 6px 0;border-top:1px dashed var(--line);line-height:1.65}
 .step-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 6px;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em}
 .step-panel-head .step-count{color:var(--accent-strong);font-variant-numeric:tabular-nums;letter-spacing:0}
 .step-list{width:100%;max-height:156px;overflow-y:auto;overscroll-behavior:contain;text-align:left;display:flex;flex-direction:column;gap:2px;padding:0 2px 2px;margin:0}
@@ -4131,7 +4133,7 @@ function openDiscardTimerSheet(type){
   });
 }
 function timerSheetHTML(resumed){
-  return `<div class="sheet-body">
+  return `<div class="sheet-body timer-sheet-body">
     <div class="timer-box">
       ${resumed ? `<div class="resume-hint">${ic('refresh', 'sm')} 已接着上次进度继续</div>` : ''}
       <div class="timer-ring" id="timerRing"><div class="t-inner">
@@ -4148,8 +4150,8 @@ function timerSheetHTML(resumed){
     <div class="step-panel">
       <div class="step-panel-head"><span>动作安排</span><span class="step-count" id="timerStepMeta"></span></div>
       <ul class="step-list" id="timerStepList"></ul>
+      <p class="source timer-source">动作宁慢勿快，保持呼吸；头晕、胸痛、关节刺痛等不适立即停止。孕期/产后请先经医生评估。</p>
     </div>
-    <p class="source">动作宁慢勿快，保持呼吸；头晕、胸痛、关节刺痛等不适立即停止。孕期/产后请先经医生评估。</p>
   </div>`;
 }
 function timerRemainingAll(){
