@@ -427,14 +427,17 @@ function timerSheetHTML(resumed){
         <div class="time" id="timerTime">00:00</div>
         <div class="step" id="timerStep"></div>
       </div></div>
-      <div class="timer-next" id="timerNext"></div>
-      <div class="timer-ctrl">
-        <button class="btn primary" data-act="timer-toggle" id="timerPauseBtn">${ic('pause', 'sm')} 暂停</button>
-        <button class="btn" data-act="timer-skip">${ic('skip', 'sm')} 跳过</button>
-        <button class="btn ghost" data-act="timer-end">提前结束</button>
+      <div class="timer-ctrl" role="group" aria-label="训练控制">
+        <button class="timer-action primary" data-act="timer-toggle" id="timerPauseBtn">${ic('pause', 'sm')} 暂停</button>
+        <button class="timer-action" data-act="timer-skip">${ic('skip', 'sm')} 跳过</button>
+        <button class="timer-action quiet" data-act="timer-end">提前结束</button>
       </div>
+      <div class="timer-next" id="timerNext"></div>
     </div>
-    <ul class="step-list mt12" id="timerStepList"></ul>
+    <div class="step-panel">
+      <div class="step-panel-head"><span>动作安排</span><span class="step-count" id="timerStepMeta"></span></div>
+      <ul class="step-list" id="timerStepList"></ul>
+    </div>
     <p class="source">动作宁慢勿快，保持呼吸；头晕、胸痛、关节刺痛等不适立即停止。孕期/产后请先经医生评估。</p>
   </div>`;
 }
@@ -460,14 +463,27 @@ function updateTimerUI(){
   }
   const btn = $('#timerPauseBtn', sheet);
   if(btn) btn.innerHTML = timerState.running ? `${ic('pause', 'sm')} 暂停` : `${ic('play', 'sm')} 继续`;
+  const meta = $('#timerStepMeta', sheet);
+  if(meta) meta.textContent = `第 ${timerState.idx + 1} / ${timerState.steps.length} 步`;
   const list = $('#timerStepList', sheet);
   if(list){
-    list.innerHTML = timerState.steps.map((s, i) => `<li class="${i === timerState.idx ? 'cur' : ''}${s.kind === 'rest' ? ' rest' : ''}">
-      <span>${i+1}. ${esc(s.t)}</span><span>${fmtClock(s.sec)}</span>
-    </li>`).join('');
-    const cur = $('li.cur', list);
-    if(cur && cur.scrollIntoView) { try{ cur.scrollIntoView({block:'nearest'}); }catch(e){} }
+    const key = String(timerState.idx);
+    if(list.dataset.curIdx !== key){
+      list.dataset.curIdx = key;
+      list.innerHTML = timerState.steps.map((s, i) => `<li class="${i === timerState.idx ? 'cur' : ''}${s.kind === 'rest' ? ' rest' : ''}">
+        <span>${i+1}. ${esc(s.t)}</span><span class="step-dur">${fmtClock(s.sec)}</span>
+      </li>`).join('');
+      const cur = $('li.cur', list);
+      if(cur && cur.scrollIntoView) { try{ cur.scrollIntoView({block:'nearest'}); }catch(e){} }
+      syncStepListFade(list);
+    }
   }
+}
+function syncStepListFade(list){
+  if(!list) return;
+  const overflow = list.scrollHeight > list.clientHeight + 2;
+  list.classList.toggle('is-overflow', overflow);
+  list.classList.toggle('at-end', overflow && list.scrollTop + list.clientHeight >= list.scrollHeight - 4);
 }
 function timerTick(){
   if(!timerState || !timerState.running) return;
@@ -608,6 +624,8 @@ function startWorkout(type){
       if(ui.route === 'train') renderPage(true);
     },
     onMount(){
+      const stepList = $('#timerStepList');
+      if(stepList) stepList.addEventListener('scroll', () => syncStepListFade(stepList), {passive:true});
       updateTimerUI();
       timerStartInterval();
       if(saved) toast('已接着上次进度继续');
