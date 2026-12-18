@@ -353,6 +353,7 @@ def main():
         ok('动作库分类筛选', pg.locator('#exList .ex-card').count() == 2)
         pg.locator('[data-act="ex-cat"][data-v="全部"]').click(); pg.wait_for_timeout(200)
         ok('动作库共 12 个动作', pg.locator('#exList .ex-card').count() == 12)
+        ok('页面所有图标均有内容（动作库 book 图标非空白）', pg.evaluate("Array.from(document.querySelectorAll('svg.ico')).every(s => s.children.length > 0)"))
         pg.goto(URL + '#/care'); pg.wait_for_timeout(350)
         pg.locator('[data-act="care-toggle"]').first.click(); pg.wait_for_timeout(220)
         ok('养护清单可勾选', state(pg)['care'][TODAY]['done'] == ['sleep'] and '1 / 5' in pg.locator('[data-care-count]').inner_text())
