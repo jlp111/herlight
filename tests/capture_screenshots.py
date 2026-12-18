@@ -25,6 +25,8 @@ def main():
         for route, name in shots:
             ctx, pg = page_for(b, 390, 844, 2)
             pg.goto(URL + '#/' + route); pg.wait_for_timeout(450)
+            if route == 'care':
+                pg.locator('[data-act="care-toggle"]').first.click(); pg.wait_for_timeout(250)
             pg.evaluate('window.scrollTo(0,0)'); pg.wait_for_timeout(150)
             pg.screenshot(path=str(OUT / f'{name}.png'))
             ctx.close()

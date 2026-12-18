@@ -356,6 +356,7 @@ def main():
         pg.goto(URL + '#/care'); pg.wait_for_timeout(350)
         pg.locator('[data-act="care-toggle"]').first.click(); pg.wait_for_timeout(220)
         ok('养护清单可勾选', state(pg)['care'][TODAY]['done'] == ['sleep'] and '1 / 5' in pg.locator('[data-care-count]').inner_text())
+        ok('已完成养护项不再划线', pg.evaluate("getComputedStyle(document.querySelector('.check-item.on .t')).textDecorationLine") == 'none')
         b0 = pg.locator('#careTabBody').inner_text()[:14]
         pg.locator('[data-act="care-tab"][data-v="sleep"]').click(); pg.wait_for_timeout(220)
         ok('调理方案切换', b0 != pg.locator('#careTabBody').inner_text()[:14])

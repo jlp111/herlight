@@ -363,7 +363,7 @@ textarea.input{resize:vertical;min-height:76px;font-size:15px}
 .check-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:15px;background:var(--surface-2);border:1px solid var(--line);width:100%;text-align:left;transition:background .15s ease}
 .check-item .box{width:22px;height:22px;border-radius:8px;border:1.5px solid var(--line-2);display:grid;place-items:center;color:transparent;flex:none;background:var(--surface);transition:all .16s ease}
 .check-item.on .box{background:var(--accent);border-color:var(--accent);color:#fff}
-.check-item.on .t{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-2)}
+.check-item.on .t{color:var(--muted)}
 .check-item .t{font-size:13px;font-weight:500;line-height:1.45}
 .check-item .s{font-size:12px;color:var(--muted);line-height:1.45}
 
