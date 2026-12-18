@@ -103,6 +103,8 @@ def main():
         ok('可翻到上个月', pg.locator('.cal-month').inner_text().startswith('2026年11月'))
         pg.locator('[data-act="cal-today"]').click(); pg.wait_for_timeout(200)
         ok('可回到本月', pg.locator('.cal-month').inner_text().startswith('2026年12月'))
+        cal_ok = pg.evaluate("() => { const b=document.querySelector('.cal-cell.today'); const d=b.querySelector('.d').getBoundingClientRect(); const r=b.getBoundingClientRect(); return Math.abs((d.left+d.width/2)-(r.left+r.width/2)) <= 1 && Math.abs((d.top+d.height/2)-(r.top+r.height/2)) <= 1; }")
+        ok('月历日期在单元格内水平垂直居中', cal_ok)
         pg.locator('.card.tint [data-act="open-day"]').click(); pg.wait_for_timeout(300)
         pg.locator('#painChips button[data-v="2"]').click()
         pg.locator('#symChips button[data-v="痛经"]').click()

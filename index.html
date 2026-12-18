@@ -343,8 +343,9 @@ textarea.input{resize:vertical;min-height:76px;font-size:15px}
 .cal-cell.flow2{background:var(--accent-soft-2);color:var(--accent-ink)}
 .cal-cell.flow3{background:var(--phase-period);color:#fff}
 .cal-cell.today{box-shadow:0 0 0 2px var(--accent-strong)}
-.cal-cell .d{line-height:1.1}
-.cal-cell .marks{display:flex;gap:2px;height:5px;margin-top:2px;align-items:center}
+.cal-cell .d{line-height:1;display:block}
+.cal-cell .marks{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;height:4px;align-items:center;pointer-events:none}
+.cal-cell .marks:empty{display:none}
 .cal-cell .mk{width:4px;height:4px;border-radius:50%;background:var(--accent-strong)}
 .cal-cell .mk.sym{background:var(--gold)}
 .cal-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:10px;color:var(--muted)}
