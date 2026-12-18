@@ -775,7 +775,7 @@ button.step-row:active{transform:scale(.995)}
 .privacy-shield[hidden]{display:none}
 .privacy-card{width:min(340px,100%);text-align:center;padding:30px 24px 24px;border-radius:26px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 .privacy-shield-ic{width:64px;height:64px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;color:var(--accent-strong);background:linear-gradient(132deg,var(--accent-soft),var(--surface));border:1px solid var(--line)}
-.privacy-shield-ic .ico{width:27px;height:27px}
+.privacy-shield-ic .ico{width:30px;height:30px}
 .privacy-card b{display:block;font-family:var(--font-display);font-size:20px;letter-spacing:.03em}
 .privacy-card p{margin:7px auto 18px;font-size:13px;line-height:1.7;color:var(--muted);max-width:240px}
 .privacy-card .btn{min-width:140px;justify-content:center}
@@ -905,6 +905,7 @@ const safeNum = (v, fallback) => { const n = parseFloat(v); return Number.isFini
 const uidShort = () => uid().slice(-5).toUpperCase();
 
 /* ---------------- 图标（内联 SVG，离线零依赖） ---------------- */
+const HAND_LINE = '<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>';
 const ICON_PATHS = {
   home:'<path d="M3.5 10.8 12 3.4l8.5 7.4V20a1 1 0 0 1-1 1h-4.8v-6.2H9.3V21H4.5a1 1 0 0 1-1-1z"/>',
   cycle:'<path d="M20 12a8 8 0 0 1-14.1 4.9"/><path d="M4 12a8 8 0 0 1 14.1-4.9"/><path d="M18.5 3.5v4h-4"/><path d="M5.5 20.5v-4h4"/>',
@@ -923,6 +924,8 @@ const ICON_PATHS = {
   drop:'<path d="M12 3.5c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0c0-3.2 2.5-6.3 6-10.5Z"/>',
   heart:'<path d="M12 20s-7.5-4.4-7.5-10A4.5 4.5 0 0 1 12 7.2 4.5 4.5 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10Z"/>',
   lock:'<rect x="4.5" y="10" width="15" height="10.5" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v3"/>',
+  eye:'<path d="M2.8 12c2.4-4 5.4-6 9.2-6s6.8 2 9.2 6c-2.4 4-5.4 6-9.2 6s-6.8-2-9.2-6Z"/><circle cx="12" cy="12" r="3.1"/>',
+  coverEye:`<defs><mask id="coverEyeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(6.3 12.2) scale(.6) rotate(38) translate(-12 -12)">${HAND_LINE}</g><g transform="translate(17.7 12.2) scale(-.6 .6) rotate(38) translate(-12 -12)">${HAND_LINE}</g></g></mask></defs><circle cx="12" cy="12" r="9" stroke-width="1.8" mask="url(#coverEyeMask)"/><path d="M10.4 16.2c1 .6 2.2.6 3.2 0" stroke-width="1.6" opacity=".6"/><g transform="translate(6.3 12.2) scale(.6) rotate(38) translate(-12 -12)" stroke-width="3">${HAND_LINE}</g><g transform="translate(17.7 12.2) scale(-.6 .6) rotate(38) translate(-12 -12)" stroke-width="3">${HAND_LINE}</g>`,
   sparkles:'<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -1791,7 +1794,7 @@ function renderTopbar(){
     </div>
     <div class="topbar-right">
       <span class="top-date">${d.getMonth()+1}月${d.getDate()}日 ${wkLabel(t)}</span>
-      <button class="top-icon-btn" type="button" data-act="privacy-cover" aria-label="遮住屏幕内容" title="遮住屏幕内容">${ic('lock')}</button>
+      <button class="top-icon-btn" type="button" data-act="privacy-cover" aria-label="遮住屏幕内容" title="遮住屏幕内容">${ic('eye')}</button>
       <button class="me-pill${ui.route==='me' ? ' active' : ''}" data-goto="me" aria-label="我的档案与设置">${ic('user')}<span>我的</span></button>
     </div>`;
 }
@@ -1801,7 +1804,7 @@ function ensurePrivacyShield(){
   if(!el) return null;
   if(!privacyShieldReady){
     el.innerHTML = `<div class="privacy-card">
-      <span class="privacy-shield-ic">${ic('lock')}</span>
+      <span class="privacy-shield-ic">${ic('coverEye')}</span>
       <b>已替你遮住内容</b>
       <p>周期、体重和心情都只在这里。确认周围安全后，再继续。</p>
       <button type="button" class="btn primary" id="privacyReveal">点一下继续</button>
@@ -1813,17 +1816,23 @@ function ensurePrivacyShield(){
   }
   return el;
 }
+function setPrivacyTopIcon(covered){
+  const btn = $('[data-act="privacy-cover"]');
+  if(btn) btn.innerHTML = ic(covered ? 'coverEye' : 'eye');
+}
 function showPrivacyShield(){
   const el = ensurePrivacyShield();
   if(!el) return;
   el.hidden = false;
   document.documentElement.classList.add('privacy-covered');
+  setPrivacyTopIcon(true);
   try{ const b = $('#privacyReveal', el); if(b) b.focus({preventScroll:true}); }catch(e){}
 }
 function hidePrivacyShield(){
   const el = $('#privacyShield');
   if(el) el.hidden = true;
   document.documentElement.classList.remove('privacy-covered');
+  setPrivacyTopIcon(false);
 }
 function initPrivacyShield(){
   ensurePrivacyShield();

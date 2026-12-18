@@ -48,6 +48,7 @@ const safeNum = (v, fallback) => { const n = parseFloat(v); return Number.isFini
 const uidShort = () => uid().slice(-5).toUpperCase();
 
 /* ---------------- 图标（内联 SVG，离线零依赖） ---------------- */
+const HAND_LINE = '<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>';
 const ICON_PATHS = {
   home:'<path d="M3.5 10.8 12 3.4l8.5 7.4V20a1 1 0 0 1-1 1h-4.8v-6.2H9.3V21H4.5a1 1 0 0 1-1-1z"/>',
   cycle:'<path d="M20 12a8 8 0 0 1-14.1 4.9"/><path d="M4 12a8 8 0 0 1 14.1-4.9"/><path d="M18.5 3.5v4h-4"/><path d="M5.5 20.5v-4h4"/>',
@@ -66,6 +67,8 @@ const ICON_PATHS = {
   drop:'<path d="M12 3.5c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0c0-3.2 2.5-6.3 6-10.5Z"/>',
   heart:'<path d="M12 20s-7.5-4.4-7.5-10A4.5 4.5 0 0 1 12 7.2 4.5 4.5 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10Z"/>',
   lock:'<rect x="4.5" y="10" width="15" height="10.5" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v3"/>',
+  eye:'<path d="M2.8 12c2.4-4 5.4-6 9.2-6s6.8 2 9.2 6c-2.4 4-5.4 6-9.2 6s-6.8-2-9.2-6Z"/><circle cx="12" cy="12" r="3.1"/>',
+  coverEye:`<defs><mask id="coverEyeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(6.3 12.2) scale(.6) rotate(38) translate(-12 -12)">${HAND_LINE}</g><g transform="translate(17.7 12.2) scale(-.6 .6) rotate(38) translate(-12 -12)">${HAND_LINE}</g></g></mask></defs><circle cx="12" cy="12" r="9" stroke-width="1.8" mask="url(#coverEyeMask)"/><path d="M10.4 16.2c1 .6 2.2.6 3.2 0" stroke-width="1.6" opacity=".6"/><g transform="translate(6.3 12.2) scale(.6) rotate(38) translate(-12 -12)" stroke-width="3">${HAND_LINE}</g><g transform="translate(17.7 12.2) scale(-.6 .6) rotate(38) translate(-12 -12)" stroke-width="3">${HAND_LINE}</g>`,
   sparkles:'<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',

@@ -24,7 +24,7 @@ function renderTopbar(){
     </div>
     <div class="topbar-right">
       <span class="top-date">${d.getMonth()+1}月${d.getDate()}日 ${wkLabel(t)}</span>
-      <button class="top-icon-btn" type="button" data-act="privacy-cover" aria-label="遮住屏幕内容" title="遮住屏幕内容">${ic('lock')}</button>
+      <button class="top-icon-btn" type="button" data-act="privacy-cover" aria-label="遮住屏幕内容" title="遮住屏幕内容">${ic('eye')}</button>
       <button class="me-pill${ui.route==='me' ? ' active' : ''}" data-goto="me" aria-label="我的档案与设置">${ic('user')}<span>我的</span></button>
     </div>`;
 }
@@ -34,7 +34,7 @@ function ensurePrivacyShield(){
   if(!el) return null;
   if(!privacyShieldReady){
     el.innerHTML = `<div class="privacy-card">
-      <span class="privacy-shield-ic">${ic('lock')}</span>
+      <span class="privacy-shield-ic">${ic('coverEye')}</span>
       <b>已替你遮住内容</b>
       <p>周期、体重和心情都只在这里。确认周围安全后，再继续。</p>
       <button type="button" class="btn primary" id="privacyReveal">点一下继续</button>
@@ -46,17 +46,23 @@ function ensurePrivacyShield(){
   }
   return el;
 }
+function setPrivacyTopIcon(covered){
+  const btn = $('[data-act="privacy-cover"]');
+  if(btn) btn.innerHTML = ic(covered ? 'coverEye' : 'eye');
+}
 function showPrivacyShield(){
   const el = ensurePrivacyShield();
   if(!el) return;
   el.hidden = false;
   document.documentElement.classList.add('privacy-covered');
+  setPrivacyTopIcon(true);
   try{ const b = $('#privacyReveal', el); if(b) b.focus({preventScroll:true}); }catch(e){}
 }
 function hidePrivacyShield(){
   const el = $('#privacyShield');
   if(el) el.hidden = true;
   document.documentElement.classList.remove('privacy-covered');
+  setPrivacyTopIcon(false);
 }
 function initPrivacyShield(){
   ensurePrivacyShield();
