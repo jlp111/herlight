@@ -334,6 +334,11 @@ def main():
         ok('暂停后按钮变「继续」', pg.locator('#timerPauseBtn').inner_text().strip() == '继续')
         t2 = pg.locator('#timerTime').inner_text(); pg.wait_for_timeout(1250); t3 = pg.locator('#timerTime').inner_text()
         ok('暂停期间时间不走', t2 == t3, f'{t2}=={t3}')
+        pg.locator('[data-act="timer-skip"]').click(); pg.wait_for_timeout(140)
+        ok('跳过的动作显示跳过标识', 'skipped' in (pg.locator('#timerStepList li').nth(0).get_attribute('class') or ''))
+        ok('之前的动作可点击重做', pg.locator('[data-act="timer-jump"]').count() == 1)
+        pg.locator('[data-act="timer-jump"]').first.click(); pg.wait_for_timeout(140)
+        ok('点击动作回到该步重新计时', pg.locator('#timerStepList li').nth(0).get_attribute('class') == 'cur' and '第 1 /' in pg.locator('#timerStepMeta').inner_text() and pg.locator('[data-act="timer-jump"]').count() == 0)
         n = pg.locator('#timerStepList li').count()
         ok('15 分钟版步骤数合理 (>10)', n > 10, str(n))
         for _ in range(n):

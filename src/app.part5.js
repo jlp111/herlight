@@ -788,6 +788,7 @@ document.addEventListener('click', e => {
     case 'gentle-continue': { const t = gentlePlannedType || 'A'; closeSheet(); startWorkout(t); break; }
     case 'timer-toggle': timerToggle(); break;
     case 'timer-skip': timerSkip(); break;
+    case 'timer-jump': timerJumpTo(parseInt(el.dataset.i, 10)); break;
     case 'timer-end': timerFinish(false); break;
     case 'discard-timer': openDiscardTimerSheet(el.dataset.type || 'A'); break;
     case 'discard-timer-yes': {

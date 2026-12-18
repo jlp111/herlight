@@ -521,11 +521,36 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:460px}
 .step-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 6px;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em}
 .step-panel-head .step-count{color:var(--accent-strong);font-variant-numeric:tabular-nums;letter-spacing:0}
 .step-list{width:100%;max-height:156px;overflow-y:auto;overscroll-behavior:contain;text-align:left;display:flex;flex-direction:column;gap:2px;padding:0 2px 2px;margin:0}
-.step-list li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:var(--text);padding:7px 10px;border-radius:11px}
-.step-list li .step-dur{flex:none;font-size:12px;font-weight:500;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:1px}
-.step-list li.cur{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
+.step-list li{display:block;padding:0;border-radius:11px;font-size:13px;line-height:1.5;color:var(--text);transition:background .18s ease}
+.step-row{display:flex;align-items:flex-start;gap:9px;width:100%;padding:7px 10px;border:0;border-radius:11px;background:transparent;color:inherit;font:inherit;text-align:left;text-decoration:none}
+button.step-row{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s ease,transform .12s ease}
+button.step-row:hover{background:var(--accent-soft)}
+button.step-row:hover .step-name{color:var(--accent-ink)}
+button.step-row:hover .step-redo{color:var(--accent-strong);opacity:1}
+button.step-row:active{transform:scale(.995)}
+.step-mark{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;margin-top:-1px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--muted);font-size:12px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.step-list .step-mark .ico{width:14px;height:14px;stroke-width:2.3}
+.step-name{flex:1 1 auto;min-width:0;transition:color .18s ease}
+.step-side{display:inline-flex;align-items:center;gap:5px;flex:none;padding-top:1px}
+.step-dur{flex:none;font-size:12px;font-weight:500;color:var(--faint);font-variant-numeric:tabular-nums}
+.step-redo{width:15px;height:15px;display:inline-grid;place-items:center;color:var(--faint);opacity:.85;transition:color .18s ease,opacity .18s ease}
+.step-redo .ico{width:13px;height:13px;stroke-width:2.1}
+.step-list li.cur .step-row{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
+.step-list li.cur .step-mark{background:linear-gradient(135deg,var(--accent),var(--accent-strong));border-color:transparent;color:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+:root[data-theme="dusk"] .step-list li.cur .step-mark{color:#2b1620}
 .step-list li.cur .step-dur{color:var(--accent-ink);opacity:.8}
-.step-list li.rest{color:var(--muted)}
+.step-list li.done .step-row{color:var(--muted)}
+.step-list li.done .step-mark{background:linear-gradient(135deg,var(--accent-soft-2),var(--accent-soft));border-color:transparent;color:var(--accent-strong)}
+.step-list li.done .step-mark::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--accent);clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);opacity:.9;transform:rotate(10deg)}
+.step-list li.done .step-redo{color:var(--accent-strong);opacity:.75}
+.step-list li.skipped .step-row{color:var(--faint)}
+.step-list li.skipped .step-mark{border:1.5px dashed var(--line-2);background:var(--surface-2);color:var(--faint)}
+.step-list li.skipped .step-redo{opacity:.55}
+.step-list li.rest:not(.cur):not(.done):not(.skipped) .step-row{color:var(--muted)}
+@keyframes stepPop{0%{transform:scale(.55) rotate(-14deg);opacity:.35}62%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes stepSpark{0%{transform:scale(0) rotate(0);opacity:0}45%{transform:scale(1.5) rotate(24deg);opacity:1}100%{transform:scale(1) rotate(10deg);opacity:.9}}
+.step-list li.just-done .step-mark{animation:stepPop .46s cubic-bezier(.2,.85,.3,1.18) both}
+.step-list li.just-done .step-mark::after{animation:stepSpark .72s ease both}
 .step-list.is-overflow{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
 .step-list.is-overflow.at-end{-webkit-mask-image:none;mask-image:none}
 
@@ -4026,7 +4051,11 @@ function loadTimerStore(){
       const remain = Math.floor(clamp(safeNum(x.remain, steps[idx].sec), 1, steps[idx].sec));
       const elapsed = Math.max(0, Math.floor(safeNum(x.elapsed, 0)));
       const total = steps.reduce((a,b) => a + b.sec, 0);
-      out[k] = {idx, remain, elapsed, total, savedAt: Math.max(0, Math.floor(safeNum(x.savedAt, 0)))};
+      const marks = steps.map((_, i) => {
+        if(i >= idx) return null;
+        return Array.isArray(x.marks) && x.marks[i] === 'skipped' ? 'skipped' : 'done';
+      });
+      out[k] = {idx, remain, elapsed, total, marks, savedAt: Math.max(0, Math.floor(safeNum(x.savedAt, 0)))};
     });
     return out;
   }catch(e){ return {}; }
@@ -4054,6 +4083,7 @@ function savedTimerInfo(type, store){
     total,
     stepsCount: steps.length,
     pct: clamp(Math.round((total - remain) / total * 100), 0, 100),
+    marks: Array.isArray(saved.marks) ? saved.marks.slice() : null,
     savedAt: saved.savedAt || 0
   };
 }
@@ -4065,6 +4095,7 @@ function saveTimerSnapshot(){
     remain: Math.max(1, Math.floor(timerState.remain)),
     elapsed: Math.max(0, timerState.elapsed),
     total: timerState.total,
+    marks: (timerState.marks || []).map(m => m === 'done' || m === 'skipped' ? m : null),
     savedAt: Date.now()
   };
   saveTimerStore(store);
@@ -4180,14 +4211,27 @@ function updateTimerUI(){
   if(meta) meta.textContent = `第 ${timerState.idx + 1} / ${timerState.steps.length} 步`;
   const list = $('#timerStepList', sheet);
   if(list){
-    const key = String(timerState.idx);
-    if(list.dataset.curIdx !== key){
-      list.dataset.curIdx = key;
-      list.innerHTML = timerState.steps.map((s, i) => `<li class="${i === timerState.idx ? 'cur' : ''}${s.kind === 'rest' ? ' rest' : ''}">
-        <span>${i+1}. ${esc(s.t)}</span><span class="step-dur">${fmtClock(s.sec)}</span>
-      </li>`).join('');
-      const cur = $('li.cur', list);
-      if(cur && cur.scrollIntoView) { try{ cur.scrollIntoView({block:'nearest'}); }catch(e){} }
+    const marks = timerState.marks || [];
+    const flash = timerState.lastDone;
+    const key = `${timerState.idx}|${marks.join(',')}|${flash == null ? '' : flash}`;
+    if(list.dataset.renderKey !== key){
+      list.dataset.renderKey = key;
+      const cur = timerState.idx;
+      list.innerHTML = timerState.steps.map((s, i) => {
+        const mark = marks[i];
+        const cls = [i === cur ? 'cur' : mark === 'done' ? 'done' : mark === 'skipped' ? 'skipped' : '', i === flash ? 'just-done' : '', s.kind === 'rest' ? 'rest' : ''].filter(Boolean).join(' ');
+        const markHtml = `<span class="step-mark">${i === cur || !mark ? i + 1 : ic(mark === 'done' ? 'check' : 'skip', 'sm')}</span>`;
+        const nameHtml = `<span class="step-name">${esc(s.t)}</span>`;
+        const sideHtml = `<span class="step-side"><span class="step-dur">${fmtClock(s.sec)}</span>${i < cur ? `<span class="step-redo" aria-hidden="true">${ic('refresh', 'sm')}</span>` : ''}</span>`;
+        if(i < cur){
+          const stateText = mark === 'skipped' ? '已跳过，' : mark === 'done' ? '已完成，' : '';
+          return `<li class="${cls}"><button type="button" class="step-row" data-act="timer-jump" data-i="${i}" aria-label="${stateText}重新做第 ${i+1} 步：${esc(s.t)}" title="点击重做这一步">${markHtml}${nameHtml}${sideHtml}</button></li>`;
+        }
+        return `<li class="${cls}"><div class="step-row">${markHtml}${nameHtml}${sideHtml}</div></li>`;
+      }).join('');
+      timerState.lastDone = null;
+      const curLi = $('li.cur', list);
+      if(curLi && curLi.scrollIntoView) { try{ curLi.scrollIntoView({block:'nearest'}); }catch(e){} }
       syncStepListFade(list);
     }
   }
@@ -4202,14 +4246,21 @@ function timerTick(){
   if(!timerState || !timerState.running) return;
   timerState.elapsed++;
   timerState.remain--;
-  if(timerState.remain <= 0) timerNextStep();
+  if(timerState.remain <= 0) timerNextStep('done');
   else {
     if(timerState.elapsed % 5 === 0) saveTimerSnapshot();
     updateTimerUI();
   }
 }
-function timerNextStep(){
+function timerNextStep(reason){
   if(!timerState) return;
+  if(reason === 'done'){
+    timerState.marks[timerState.idx] = 'done';
+    timerState.lastDone = timerState.idx;
+  } else if(reason === 'skip'){
+    timerState.marks[timerState.idx] = 'skipped';
+    timerState.lastDone = null;
+  }
   if(timerState.idx + 1 >= timerState.steps.length){
     timerFinish(true);
     return;
@@ -4239,7 +4290,18 @@ function timerToggle(){
 }
 function timerSkip(){
   if(!timerState) return;
-  timerNextStep();
+  timerNextStep('skip');
+}
+function timerJumpTo(i){
+  if(!timerState) return;
+  if(!Number.isInteger(i) || i < 0 || i >= timerState.idx) return;
+  for(let k = i; k < timerState.steps.length; k++) timerState.marks[k] = null;
+  timerState.idx = i;
+  timerState.remain = timerState.steps[i].sec;
+  timerState.lastDone = null;
+  saveTimerSnapshot();
+  updateTimerUI();
+  toast(`已回到第 ${i+1} 步 · 重新计时`);
 }
 function timerFinish(completed){
   if(!timerState) return;
@@ -4322,9 +4384,11 @@ function startWorkout(type){
   const total = wk.steps.reduce((a,b) => a + b.sec, 0);
   const saved = savedTimerInfo(type);
   if(saved){
-    timerState = {type, steps:wk.steps, idx:saved.idx, remain:saved.remainStep, elapsed:saved.elapsed, total, running:true, interval:null};
+    const savedMarks = Array.isArray(saved.marks) && saved.marks.length === wk.steps.length ? saved.marks.slice() : null;
+    const marks = savedMarks || wk.steps.map((_, i) => i < saved.idx ? 'done' : null);
+    timerState = {type, steps:wk.steps, idx:saved.idx, remain:saved.remainStep, elapsed:saved.elapsed, total, running:true, interval:null, marks, lastDone:null};
   } else {
-    timerState = {type, steps:wk.steps, idx:0, remain:wk.steps[0].sec, elapsed:0, total, running:true, interval:null};
+    timerState = {type, steps:wk.steps, idx:0, remain:wk.steps[0].sec, elapsed:0, total, running:true, interval:null, marks:wk.steps.map(() => null), lastDone:null};
   }
   saveTimerSnapshot();
   openSheet({
@@ -5324,6 +5388,7 @@ document.addEventListener('click', e => {
     case 'gentle-continue': { const t = gentlePlannedType || 'A'; closeSheet(); startWorkout(t); break; }
     case 'timer-toggle': timerToggle(); break;
     case 'timer-skip': timerSkip(); break;
+    case 'timer-jump': timerJumpTo(parseInt(el.dataset.i, 10)); break;
     case 'timer-end': timerFinish(false); break;
     case 'discard-timer': openDiscardTimerSheet(el.dataset.type || 'A'); break;
     case 'discard-timer-yes': {

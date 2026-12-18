@@ -512,11 +512,36 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:460px}
 .step-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 6px;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em}
 .step-panel-head .step-count{color:var(--accent-strong);font-variant-numeric:tabular-nums;letter-spacing:0}
 .step-list{width:100%;max-height:156px;overflow-y:auto;overscroll-behavior:contain;text-align:left;display:flex;flex-direction:column;gap:2px;padding:0 2px 2px;margin:0}
-.step-list li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:var(--text);padding:7px 10px;border-radius:11px}
-.step-list li .step-dur{flex:none;font-size:12px;font-weight:500;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:1px}
-.step-list li.cur{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
+.step-list li{display:block;padding:0;border-radius:11px;font-size:13px;line-height:1.5;color:var(--text);transition:background .18s ease}
+.step-row{display:flex;align-items:flex-start;gap:9px;width:100%;padding:7px 10px;border:0;border-radius:11px;background:transparent;color:inherit;font:inherit;text-align:left;text-decoration:none}
+button.step-row{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s ease,transform .12s ease}
+button.step-row:hover{background:var(--accent-soft)}
+button.step-row:hover .step-name{color:var(--accent-ink)}
+button.step-row:hover .step-redo{color:var(--accent-strong);opacity:1}
+button.step-row:active{transform:scale(.995)}
+.step-mark{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;margin-top:-1px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--muted);font-size:12px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.step-list .step-mark .ico{width:14px;height:14px;stroke-width:2.3}
+.step-name{flex:1 1 auto;min-width:0;transition:color .18s ease}
+.step-side{display:inline-flex;align-items:center;gap:5px;flex:none;padding-top:1px}
+.step-dur{flex:none;font-size:12px;font-weight:500;color:var(--faint);font-variant-numeric:tabular-nums}
+.step-redo{width:15px;height:15px;display:inline-grid;place-items:center;color:var(--faint);opacity:.85;transition:color .18s ease,opacity .18s ease}
+.step-redo .ico{width:13px;height:13px;stroke-width:2.1}
+.step-list li.cur .step-row{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
+.step-list li.cur .step-mark{background:linear-gradient(135deg,var(--accent),var(--accent-strong));border-color:transparent;color:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+:root[data-theme="dusk"] .step-list li.cur .step-mark{color:#2b1620}
 .step-list li.cur .step-dur{color:var(--accent-ink);opacity:.8}
-.step-list li.rest{color:var(--muted)}
+.step-list li.done .step-row{color:var(--muted)}
+.step-list li.done .step-mark{background:linear-gradient(135deg,var(--accent-soft-2),var(--accent-soft));border-color:transparent;color:var(--accent-strong)}
+.step-list li.done .step-mark::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--accent);clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);opacity:.9;transform:rotate(10deg)}
+.step-list li.done .step-redo{color:var(--accent-strong);opacity:.75}
+.step-list li.skipped .step-row{color:var(--faint)}
+.step-list li.skipped .step-mark{border:1.5px dashed var(--line-2);background:var(--surface-2);color:var(--faint)}
+.step-list li.skipped .step-redo{opacity:.55}
+.step-list li.rest:not(.cur):not(.done):not(.skipped) .step-row{color:var(--muted)}
+@keyframes stepPop{0%{transform:scale(.55) rotate(-14deg);opacity:.35}62%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes stepSpark{0%{transform:scale(0) rotate(0);opacity:0}45%{transform:scale(1.5) rotate(24deg);opacity:1}100%{transform:scale(1) rotate(10deg);opacity:.9}}
+.step-list li.just-done .step-mark{animation:stepPop .46s cubic-bezier(.2,.85,.3,1.18) both}
+.step-list li.just-done .step-mark::after{animation:stepSpark .72s ease both}
 .step-list.is-overflow{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
 .step-list.is-overflow.at-end{-webkit-mask-image:none;mask-image:none}
 

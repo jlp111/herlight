@@ -48,7 +48,11 @@ def main():
         pg.locator('.sheet-close').click(); pg.wait_for_timeout(2900)
         pg.evaluate('window.scrollTo(0,0)'); pg.wait_for_timeout(200)
         pg.screenshot(path=str(OUT / 'mobile-train-resume.png'))
-        pg.locator('.resume-row [data-act="start-workout"]').first.click(); pg.wait_for_timeout(2900)
+        pg.clock.install()
+        pg.locator('.resume-row [data-act="start-workout"]').first.click(); pg.wait_for_timeout(250)
+        pg.clock.run_for(61000); pg.wait_for_timeout(120)
+        pg.locator('[data-act="timer-skip"]').click(); pg.wait_for_timeout(120)
+        pg.mouse.move(5, 5); pg.clock.run_for(61000); pg.wait_for_timeout(160)
         pg.screenshot(path=str(OUT / 'mobile-timer-resume.png'))
         ctx.close()
         # 经期疲惫关怀：训练页轻声提醒 + 开始训练前的温柔确认

@@ -313,7 +313,11 @@ function loadTimerStore(){
       const remain = Math.floor(clamp(safeNum(x.remain, steps[idx].sec), 1, steps[idx].sec));
       const elapsed = Math.max(0, Math.floor(safeNum(x.elapsed, 0)));
       const total = steps.reduce((a,b) => a + b.sec, 0);
-      out[k] = {idx, remain, elapsed, total, savedAt: Math.max(0, Math.floor(safeNum(x.savedAt, 0)))};
+      const marks = steps.map((_, i) => {
+        if(i >= idx) return null;
+        return Array.isArray(x.marks) && x.marks[i] === 'skipped' ? 'skipped' : 'done';
+      });
+      out[k] = {idx, remain, elapsed, total, marks, savedAt: Math.max(0, Math.floor(safeNum(x.savedAt, 0)))};
     });
     return out;
   }catch(e){ return {}; }
@@ -341,6 +345,7 @@ function savedTimerInfo(type, store){
     total,
     stepsCount: steps.length,
     pct: clamp(Math.round((total - remain) / total * 100), 0, 100),
+    marks: Array.isArray(saved.marks) ? saved.marks.slice() : null,
     savedAt: saved.savedAt || 0
   };
 }
@@ -352,6 +357,7 @@ function saveTimerSnapshot(){
     remain: Math.max(1, Math.floor(timerState.remain)),
     elapsed: Math.max(0, timerState.elapsed),
     total: timerState.total,
+    marks: (timerState.marks || []).map(m => m === 'done' || m === 'skipped' ? m : null),
     savedAt: Date.now()
   };
   saveTimerStore(store);
@@ -467,14 +473,27 @@ function updateTimerUI(){
   if(meta) meta.textContent = `第 ${timerState.idx + 1} / ${timerState.steps.length} 步`;
   const list = $('#timerStepList', sheet);
   if(list){
-    const key = String(timerState.idx);
-    if(list.dataset.curIdx !== key){
-      list.dataset.curIdx = key;
-      list.innerHTML = timerState.steps.map((s, i) => `<li class="${i === timerState.idx ? 'cur' : ''}${s.kind === 'rest' ? ' rest' : ''}">
-        <span>${i+1}. ${esc(s.t)}</span><span class="step-dur">${fmtClock(s.sec)}</span>
-      </li>`).join('');
-      const cur = $('li.cur', list);
-      if(cur && cur.scrollIntoView) { try{ cur.scrollIntoView({block:'nearest'}); }catch(e){} }
+    const marks = timerState.marks || [];
+    const flash = timerState.lastDone;
+    const key = `${timerState.idx}|${marks.join(',')}|${flash == null ? '' : flash}`;
+    if(list.dataset.renderKey !== key){
+      list.dataset.renderKey = key;
+      const cur = timerState.idx;
+      list.innerHTML = timerState.steps.map((s, i) => {
+        const mark = marks[i];
+        const cls = [i === cur ? 'cur' : mark === 'done' ? 'done' : mark === 'skipped' ? 'skipped' : '', i === flash ? 'just-done' : '', s.kind === 'rest' ? 'rest' : ''].filter(Boolean).join(' ');
+        const markHtml = `<span class="step-mark">${i === cur || !mark ? i + 1 : ic(mark === 'done' ? 'check' : 'skip', 'sm')}</span>`;
+        const nameHtml = `<span class="step-name">${esc(s.t)}</span>`;
+        const sideHtml = `<span class="step-side"><span class="step-dur">${fmtClock(s.sec)}</span>${i < cur ? `<span class="step-redo" aria-hidden="true">${ic('refresh', 'sm')}</span>` : ''}</span>`;
+        if(i < cur){
+          const stateText = mark === 'skipped' ? '已跳过，' : mark === 'done' ? '已完成，' : '';
+          return `<li class="${cls}"><button type="button" class="step-row" data-act="timer-jump" data-i="${i}" aria-label="${stateText}重新做第 ${i+1} 步：${esc(s.t)}" title="点击重做这一步">${markHtml}${nameHtml}${sideHtml}</button></li>`;
+        }
+        return `<li class="${cls}"><div class="step-row">${markHtml}${nameHtml}${sideHtml}</div></li>`;
+      }).join('');
+      timerState.lastDone = null;
+      const curLi = $('li.cur', list);
+      if(curLi && curLi.scrollIntoView) { try{ curLi.scrollIntoView({block:'nearest'}); }catch(e){} }
       syncStepListFade(list);
     }
   }
@@ -489,14 +508,21 @@ function timerTick(){
   if(!timerState || !timerState.running) return;
   timerState.elapsed++;
   timerState.remain--;
-  if(timerState.remain <= 0) timerNextStep();
+  if(timerState.remain <= 0) timerNextStep('done');
   else {
     if(timerState.elapsed % 5 === 0) saveTimerSnapshot();
     updateTimerUI();
   }
 }
-function timerNextStep(){
+function timerNextStep(reason){
   if(!timerState) return;
+  if(reason === 'done'){
+    timerState.marks[timerState.idx] = 'done';
+    timerState.lastDone = timerState.idx;
+  } else if(reason === 'skip'){
+    timerState.marks[timerState.idx] = 'skipped';
+    timerState.lastDone = null;
+  }
   if(timerState.idx + 1 >= timerState.steps.length){
     timerFinish(true);
     return;
@@ -526,7 +552,18 @@ function timerToggle(){
 }
 function timerSkip(){
   if(!timerState) return;
-  timerNextStep();
+  timerNextStep('skip');
+}
+function timerJumpTo(i){
+  if(!timerState) return;
+  if(!Number.isInteger(i) || i < 0 || i >= timerState.idx) return;
+  for(let k = i; k < timerState.steps.length; k++) timerState.marks[k] = null;
+  timerState.idx = i;
+  timerState.remain = timerState.steps[i].sec;
+  timerState.lastDone = null;
+  saveTimerSnapshot();
+  updateTimerUI();
+  toast(`已回到第 ${i+1} 步 · 重新计时`);
 }
 function timerFinish(completed){
   if(!timerState) return;
@@ -609,9 +646,11 @@ function startWorkout(type){
   const total = wk.steps.reduce((a,b) => a + b.sec, 0);
   const saved = savedTimerInfo(type);
   if(saved){
-    timerState = {type, steps:wk.steps, idx:saved.idx, remain:saved.remainStep, elapsed:saved.elapsed, total, running:true, interval:null};
+    const savedMarks = Array.isArray(saved.marks) && saved.marks.length === wk.steps.length ? saved.marks.slice() : null;
+    const marks = savedMarks || wk.steps.map((_, i) => i < saved.idx ? 'done' : null);
+    timerState = {type, steps:wk.steps, idx:saved.idx, remain:saved.remainStep, elapsed:saved.elapsed, total, running:true, interval:null, marks, lastDone:null};
   } else {
-    timerState = {type, steps:wk.steps, idx:0, remain:wk.steps[0].sec, elapsed:0, total, running:true, interval:null};
+    timerState = {type, steps:wk.steps, idx:0, remain:wk.steps[0].sec, elapsed:0, total, running:true, interval:null, marks:wk.steps.map(() => null), lastDone:null};
   }
   saveTimerSnapshot();
   openSheet({
