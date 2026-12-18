@@ -700,7 +700,9 @@ document.addEventListener('click', e => {
   switch(act){
     case 'close-sheet': closeSheet(); break;
     case 'open-cycle-settings': openCycleSettingsSheet(); break;
+    case 'open-preg-settings': openPregSettingsSheet(); break;
     case 'enter-postpartum': {
+      if($('#sheetRoot').innerHTML) closeSheet();
       state.settings.mode = 'postpartum';
       state.isSample = false;
       save();

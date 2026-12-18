@@ -647,6 +647,53 @@ function openCycleSettingsSheet(){
   }});
 }
 
+function openPregSettingsSheet(){
+  const p = state.profile;
+  const ci = cycleInfo();
+  const lmpVal = state.settings.lmp || '';
+  const dueVal = ci.valid ? ci.dueDate : '';
+  const pregFullTerm = ci.valid && ci.week >= 37;
+  const body = `
+    <div class="sheet-body">
+      <p class="card-desc">填末次月经或预产期任意一项，修改后自动保存并更新孕周。预产期按末次月经 + 280 天估算，实际以产科医生校正为准。</p>
+      <div class="form-grid mt12">
+        <div class="field"><label for="pregLmp">末次月经第一天</label><input id="pregLmp" class="input" type="date" value="${lmpVal}" data-change="preg-lmp"></div>
+        <div class="field"><label for="pregDue">预产期（可替代）</label><input id="pregDue" class="input" type="date" value="${dueVal}" data-change="preg-due"></div>
+        <div class="field span2"><label for="preWeight">孕前体重（kg，可选）</label><input id="preWeight" class="input" type="number" inputmode="decimal" step="0.1" placeholder="用于算增重范围" value="${p.prePregWeight || ''}" data-input="profile" data-k="prePregWeight"></div>
+      </div>
+      <p class="source">如月经不规律或已做过早孕超声，请以产科医生根据超声校正的孕周为准。</p>
+      <div class="preg-birth-line${pregFullTerm ? ' hide' : ''}"><span>宝宝已经出生了？</span><button type="button" class="link-btn" data-act="enter-postpartum">进入产后哺乳阶段 ${ic('chevR', 'sm')}</button></div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn primary" data-act="close-sheet" style="flex:1">完成</button>
+    </div>`;
+  openSheet({title:'孕周设置', body, onMount(sheet){
+    const lmpEl = $('#pregLmp', sheet), dueEl = $('#pregDue', sheet);
+    const syncBirthLine = cur => {
+      const line = $('.preg-birth-line', sheet);
+      if(line) line.classList.toggle('hide', !cur.valid || cur.week >= 37);
+    };
+    if(lmpEl && dueEl){
+      lmpEl.addEventListener('change', () => {
+        if(!parseDay(lmpEl.value)) return;
+        setTimeout(() => {
+          const cur = cycleInfo();
+          if(cur.valid) dueEl.value = cur.dueDate;
+          syncBirthLine(cur);
+        }, 0);
+      });
+      dueEl.addEventListener('change', () => {
+        if(!parseDay(dueEl.value)) return;
+        setTimeout(() => {
+          const cur = cycleInfo();
+          lmpEl.value = state.settings.lmp || '';
+          syncBirthLine(cur);
+        }, 0);
+      });
+    }
+  }, onClose(){ renderPage(true); }});
+}
+
 function recentLogsCard(){
   const keys = Object.keys(state.logs).sort().reverse().slice(0, 6);
   if(!keys.length){
@@ -747,7 +794,7 @@ function pageCycle(){
 
   if(st.mode === 'pregnant'){
     return `<div class="page">
-      ${modeHead('孕期模式 · 不设减脂缺口，用温柔的方式记录变化')}
+      ${modeHead('孕期模式 · 不设减脂缺口，用温柔的方式记录变化', `<button type="button" class="btn soft sm cycle-set-btn" data-act="open-preg-settings">${ic('sliders', 'sm')} 孕周设置</button>`)}
       ${pregnancyView(ci)}
       ${pageFooter()}
     </div>`;
@@ -848,9 +895,6 @@ function pregnancyView(ci){
   const pm = ci.valid ? P2M[ci.stageKey] : P2M.early;
   const meta = phaseMeta('pregnant');
   const pregOverdue = ci.valid && diffDays(todayStr(), ci.dueDate) < 0;
-  const pregFullTerm = ci.valid && ci.week >= 37;
-  const lmpVal = state.settings.lmp || '';
-  const dueVal = ci.valid ? ci.dueDate : '';
   const noneCard = !ci.valid ? `<div class="note warn mt12"><b>先补上孕周信息：</b>填写末次月经第一天或预产期（二者填一个即可），页面会自动换算。</div>` : '';
   const hero = `<section class="hero has-orbit" ${phaseStyle(meta)}>
     <div class="hero-inner">
@@ -865,18 +909,6 @@ function pregnancyView(ci){
       </div>
       ${noneCard}
     </div>
-  </section>`;
-
-  const settings = `<section class="card" id="pregSettings">
-    <div class="card-title">${ic('calendar')} 孕周设置</div>
-    <p class="card-desc">填末次月经或预产期任意一项，自动保存。预产期按末次月经 + 280 天估算，实际以产科医生校正为准。</p>
-    <div class="form-grid mt12">
-      <div class="field"><label for="pregLmp">末次月经第一天</label><input id="pregLmp" class="input" type="date" value="${lmpVal}" data-change="preg-lmp"></div>
-      <div class="field"><label for="pregDue">预产期（可替代）</label><input id="pregDue" class="input" type="date" value="${dueVal}" data-change="preg-due"></div>
-      <div class="field"><label for="preWeight">孕前体重（kg，可选）</label><input id="preWeight" class="input" type="number" inputmode="decimal" step="0.1" placeholder="用于算增重范围" value="${p.prePregWeight || ''}" data-input="profile" data-k="prePregWeight"></div>
-    </div>
-    <p class="source">如月经不规律或已做过早孕超声，请以产科医生根据超声校正的孕周为准。</p>
-    ${pregFullTerm ? '' : `<div class="preg-birth-line"><span>宝宝已经出生了？</span><button type="button" class="link-btn" data-act="enter-postpartum">进入产后哺乳阶段 ${ic('chevR', 'sm')}</button></div>`}
   </section>`;
 
   const weightCard = `<section class="card">
@@ -921,7 +953,6 @@ function pregnancyView(ci){
       ${postpartumBridgeHTML(ci)}
       <div class="two-col">
         ${weightCard}
-        ${settings}
         ${nutriCard}
         ${moveCard}
         ${avoidCard}
